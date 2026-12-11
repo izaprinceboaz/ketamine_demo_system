@@ -1,36 +1,75 @@
-# KTRC Clinic System (demo)
+# React + TypeScript + Vite
 
-Staff web app for the Ketamine Treatment and Research Center (KFH Rwanda). Reception books appointments, records attendance and follow-ups. Management sees the calendar, reminders and reports.
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-**Stack:** React + TypeScript (Vite) · Supabase (Postgres, Auth, Row Level Security)
+Currently, two official plugins are available:
 
-## Docs
-- [docs/requirements-review.md](docs/requirements-review.md): questions for the clinic, gaps in the requirements, and where each requirement is implemented
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
 
-## Database
-`supabase/migrations/20261210000000_core_schema.sql` creates:
+## React Compiler
 
-| Object | Purpose |
-|--------|---------|
-| `staff` | Team directory (feeds the clinician selector) |
-| `user_profiles` | Links a login to its role: `receptionist` (edit) or `administrator` / `operations_manager` (view only) |
-| `patients` | Patient register with an automatic clinic number, unique MRN and ID number |
-| `appointments` | Bookings → completed / missed / cancelled |
-| `follow_ups` | 3-month follow-up contacts after the psychiatric evaluation |
-| `audit_log` | Who changed what (management can read it) |
-| `v_appointments` | Appointments with patient and clinician names, session numbers, booster flag and the awaiting-confirmation flag. Used for the calendar and reports. |
-| `v_patient_progress` | One row per patient: infusions x/6, boosters, integrations x/3, evaluation status and follow-up due date. Used for the dashboard reminders. |
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
 
-Session numbers are calculated from **completed** visits only, so booking or rescheduling can never change a patient's progress.
+## Expanding the ESLint configuration
 
-### Setup
-```bash
-supabase link --project-ref <your-project-ref>
-supabase db push
+If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+
+```js
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
+
+      // Remove tseslint.configs.recommended and replace with this
+      tseslint.configs.recommendedTypeChecked,
+      // Alternatively, use this for stricter rules
+      tseslint.configs.strictTypeChecked,
+      // Optionally, add this for stylistic rules
+      tseslint.configs.stylisticTypeChecked,
+
+      // Other configs...
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
+
 ```
-Then, in the Supabase dashboard:
-1. Turn off public sign-ups (Authentication → Providers → Email → disable "Allow new users to sign up").
-2. Invite each staff user.
-3. Add a row for each user in `user_profiles` with their role.
 
-> Use fictitious data only until KFH has approved where production data will be hosted (see Q3 in the requirements review).
+You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+
+```js
+// eslint.config.js
+import reactX from 'eslint-plugin-react-x'
+import reactDom from 'eslint-plugin-react-dom'
+
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
+      // Enable lint rules for React
+      reactX.configs['recommended-typescript'],
+      // Enable lint rules for React DOM
+      reactDom.configs.recommended,
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
+
+```

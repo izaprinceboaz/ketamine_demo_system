@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react"
 import type { Session } from "@supabase/supabase-js"
 import { supabase } from "@/lib/supabase"
+import { queryClient } from "@/lib/query-client"
 import { AuthContext, type AppRole } from "./auth-context"
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -55,6 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function signOut() {
     await supabase.auth.signOut()
+    queryClient.clear() // don't leave the previous user's data in the cache
   }
 
   return (

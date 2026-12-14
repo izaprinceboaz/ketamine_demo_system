@@ -1,0 +1,58 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { supabase } from "@/lib/supabase"
+import type { TablesInsert } from "@/lib/database.types"
+
+export type PatientInput = Omit<
+  TablesInsert<"patients">,
+  "id" | "clinic_number" | "created_at" | "created_by" | "updated_at"
+>
+
+// Search by name, MRN, ID number or clinic number (newest first, max 100)
+export function usePatients(search: string) {
+  return useQuery({
+    queryKey: ["patients", search],
+    placeholderData: keepPreviousData, // keep the old list visible while the new search loads
+    queryFn: async () => {
+      let query = supabase
+        .from("patients")
+        .select("*")
+        .order("clinic_number", { ascending: false })
+        .limit(100)
+
+      // Remove characters that have a special meaning in Supabase filters
+      const term = search.replace(/[,()"\\:%*]/g, " ").trim()
+      if (term) {
+        const filters = [
+          `full_name.ilike.%${term}%`,
+          `mrn.ilike.%${term}%`,
+          `national_id.ilike.%${term}%`,
+        ]
+        if (/^\d+$/.test(term)) filters.push(`clinic_number.eq.${term}`)
+        query = query.or(filters.join(","))
+      }
+
+      const { data, error } = await query
+      if (error) throw error
+      return data
+    },
+  })
+}
+
+// Register (no id) or update (with id) a patient.
+// clinic_number is never sent: the database assigns 1, 2, 3… itself.
+export function useSavePatient() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async ({ id, values }: { id?: string; values: PatientInput }) => {
+      if (id) {
+        const { error } = await supabase.from("patients").update(values).eq("id", id)
+        if (error) throw error
+      } else {
+        const { error } = await supabase.from("patients").insert(values)
+        if (error) throw error
+      }
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["patients"] }),
+  })
+}

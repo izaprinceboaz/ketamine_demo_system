@@ -20,6 +20,12 @@ export const genderLabels: Record<(typeof genders)[number], string> = {
   other: "Other",
 }
 
+export const appRoleLabels: Record<Enums<"app_role">, string> = {
+  receptionist: "Receptionist",
+  administrator: "Administrator",
+  operations_manager: "Operations Manager",
+}
+
 export const careStatusLabels: Record<Enums<"care_status">, string> = {
   active: "Active",
   discontinued: "Discontinued",

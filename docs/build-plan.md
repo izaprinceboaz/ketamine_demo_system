@@ -15,7 +15,7 @@ Assumes one developer working most days, starting **Mon 14 Dec 2026**, with a br
 | Calendar | FullCalendar (day and week views) |
 | Charts | Recharts |
 | Tests | Vitest (logic) + SQL test script (database rules) |
-| Hosting (demo) | Vercel or Netlify, plus a Supabase project with made-up data |
+| Hosting (demo) | Render (static site), plus a Supabase project with made-up data |
 
 ## Folder layout
 ```
@@ -46,9 +46,9 @@ supabase/
 ### Phase 1: foundation (14–18 Dec)
 - [x] Scaffold the Vite app. Add Tailwind, shadcn/ui and the Supabase client. Generate the database types.
 - [x] Sign-in page, session handling and a role context (receptionist vs view-only)
-- [ ] App layout: sidebar, routes and a protected-route guard
-- [ ] `seed.sql` with made-up staff and about 20 patients at different stages
-- [ ] Deploy to Vercel early so every later step goes live
+- [x] App layout: sidebar, routes and a protected-route guard
+- [x] `seed.sql` with made-up staff and about 20 patients at different stages
+- [x] Deploy to Render (static site) so every later step goes live. Needs the `/* → /index.html` rewrite rule.
 - **Milestone:** sign in → see the empty app with the right menu for your role
 
 ### Phase 2: people (21–24 Dec)

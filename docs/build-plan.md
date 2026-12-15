@@ -59,9 +59,9 @@ supabase/
 *Holiday break: 25 Dec – 3 Jan*
 
 ### Phase 3: appointments (4–8 Jan)
-- [ ] Booking drawer: patient search showing the MRN, service, clinician, date/time, urgent flag, "infusion 5 of 6" hint
-- [ ] Appointment detail: completed / missed / cancel / reschedule
-- [ ] Calendar: day and week views, colours by service, clinician filter
+- [x] Booking drawer: patient search showing the MRN, service, clinician, date/time, urgent flag, "infusion 5 of 6" hint
+- [x] Appointment detail: completed / missed / cancel / reschedule
+- [x] Calendar: day and week views, colours by service, clinician filter (built in-house instead of FullCalendar)
 - **Milestone (first demo to the clinic):** book on Monday → confirm on Wednesday → the calendar updates
 
 ### Phase 4: the pathway (11–15 Jan)

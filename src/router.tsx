@@ -2,6 +2,7 @@ import { createBrowserRouter } from "react-router"
 import { AppLayout } from "@/components/layout/AppLayout"
 import { managementRoles } from "@/components/layout/nav-items"
 import { ComingSoon, NotFoundPage } from "@/components/placeholder-pages"
+import { CalendarPage } from "@/features/appointments/CalendarPage"
 import { RequireAuth, RequireRole, SignInRoute } from "@/features/auth/route-guards"
 import { PatientsPage } from "@/features/patients/PatientsPage"
 import { TeamPage } from "@/features/team/TeamPage"
@@ -28,16 +29,7 @@ export const router = createBrowserRouter([
               />
             ),
           },
-          {
-            path: "calendar",
-            element: (
-              <ComingSoon
-                title="Calendar"
-                phase="Phase 3"
-                description="Day and week views of appointments, coloured by service, with a clinician filter."
-              />
-            ),
-          },
+          { path: "calendar", element: <CalendarPage /> },
           { path: "patients", element: <PatientsPage /> },
           {
             path: "follow-ups",

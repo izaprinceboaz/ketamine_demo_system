@@ -38,6 +38,19 @@ export function usePatients(search: string) {
   })
 }
 
+// One patient by id (patient profile)
+export function usePatient(id: string | undefined) {
+  return useQuery({
+    queryKey: ["patients", "detail", id],
+    enabled: !!id,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("patients").select("*").eq("id", id!).maybeSingle()
+      if (error) throw error
+      return data
+    },
+  })
+}
+
 // Early duplicate warning: is this MRN / ID number already used by another patient?
 // Case-insensitive exact match, like the unique index in the database.
 // The database still has the final say when saving.
@@ -72,6 +85,11 @@ export function useSavePatient() {
         if (error) throw error
       }
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["patients"] }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["patients"] }),
+        queryClient.invalidateQueries({ queryKey: ["progress"] }),   // name / status shown in reminders
+        queryClient.invalidateQueries({ queryKey: ["appointments"] }), // name shown on the calendar
+      ]),
   })
 }

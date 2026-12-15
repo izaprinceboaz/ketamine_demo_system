@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { Link, useNavigate } from "react-router"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -28,6 +29,7 @@ function genderLabel(value: string) {
 
 export function PatientsPage() {
   const { canEdit } = useAuth()
+  const navigate = useNavigate()
   const [search, setSearch] = useState("")
   const debouncedSearch = useDebouncedValue(search)
   const { data: patients = [], isLoading, isFetching, error } = usePatients(debouncedSearch)
@@ -89,11 +91,17 @@ export function PatientsPage() {
             {patients.map((p) => (
               <TableRow
                 key={p.id}
-                className={canEdit ? "cursor-pointer" : undefined}
-                onClick={canEdit ? () => setDialog({ patient: p }) : undefined}
+                className="cursor-pointer"
+                onClick={() => navigate(`/patients/${p.id}`)}
               >
                 <TableCell>{p.clinic_number}</TableCell>
-                <TableCell className="font-medium">{p.full_name}</TableCell>
+                <TableCell className="font-medium">
+                  {/* A real link too, so it works with the keyboard and "open in new tab" */}
+                  <Link to={`/patients/${p.id}`} onClick={(e) => e.stopPropagation()}
+                    className="underline-offset-4 hover:underline">
+                    {p.full_name}
+                  </Link>
+                </TableCell>
                 <TableCell className="font-mono">{p.mrn}</TableCell>
                 <TableCell>{genderLabel(p.gender)}</TableCell>
                 <TableCell>{ageFrom(p.date_of_birth)}</TableCell>

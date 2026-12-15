@@ -10,10 +10,12 @@ type Patient = Tables<"patients">
 
 // Search the register and pick one patient. Always shows the MRN next to the name,
 // so patients with similar names can be told apart.
-export function PatientPicker({ selected, onSelect, invalid }: {
+export function PatientPicker({ selected, onSelect, invalid, autoFocus, placeholder }: {
   selected: Patient | null
   onSelect: (patient: Patient | null) => void
   invalid?: boolean
+  autoFocus?: boolean
+  placeholder?: string
 }) {
   const [search, setSearch] = useState("")
   const debounced = useDebouncedValue(search)
@@ -39,17 +41,17 @@ export function PatientPicker({ selected, onSelect, invalid }: {
     <div className="space-y-2">
       <Input
         type="search"
-        placeholder="Search name, MRN or clinic number"
+        placeholder={placeholder ?? "Search name, MRN or clinic number"}
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         aria-invalid={invalid}
-        autoFocus
+        autoFocus={autoFocus}
       />
       {debounced.trim() && (
         <ul className="max-h-64 divide-y overflow-y-auto rounded-md border" aria-busy={isFetching}>
           {results.length === 0 && (
             <li className="p-3 text-sm text-muted-foreground">
-              No patients match. Register the patient on the Patients page first.
+              No patients match.
             </li>
           )}
           {results.slice(0, 8).map((p) => (

@@ -34,14 +34,18 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>
 
 // Slide-in panel for booking an appointment
-export function BookingSheet({ defaultDate, onClose }: { defaultDate: string; onClose: () => void }) {
+export function BookingSheet({ defaultDate, initialPatient, onClose }: {
+  defaultDate: string
+  initialPatient?: Tables<"patients"> // pre-selected when booking from a patient's profile
+  onClose: () => void
+}) {
   const book = useBookAppointment()
-  const [patient, setPatient] = useState<Tables<"patients"> | null>(null)
+  const [patient, setPatient] = useState<Tables<"patients"> | null>(initialPatient ?? null)
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      patient_id: "",
+      patient_id: initialPatient?.id ?? "",
       service: undefined,
       clinician_id: "",
       date: defaultDate,
@@ -97,7 +101,10 @@ export function BookingSheet({ defaultDate, onClose }: { defaultDate: string; on
 
         <form id="booking-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 px-4">
           <FormField label="Patient" error={errors.patient_id?.message}>
-            <PatientPicker selected={patient} onSelect={choosePatient} invalid={!!errors.patient_id} />
+            <PatientPicker selected={patient} onSelect={choosePatient} invalid={!!errors.patient_id} autoFocus />
+            {!patient && (
+              <p className="text-xs text-muted-foreground">New patient? Register them on the Patients page first.</p>
+            )}
           </FormField>
 
           {patient && patient.care_status !== "active" && (

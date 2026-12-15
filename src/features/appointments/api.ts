@@ -1,4 +1,6 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import {
+  keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient,
+} from "@tanstack/react-query"
 import { supabase } from "@/lib/supabase"
 import type { Enums, Tables, TablesInsert } from "@/lib/database.types"
 
@@ -125,6 +127,49 @@ export function usePatientAppointments(patientId: string | undefined) {
   })
 }
 
+// Every visit for one patient, newest first (patient profile timeline)
+export function usePatientVisits(patientId: string | undefined) {
+  return useQuery({
+    queryKey: ["appointments", "visits", patientId],
+    enabled: !!patientId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("v_appointments")
+        .select("*")
+        .eq("patient_id", patientId!)
+        .order("scheduled_at", { ascending: false })
+      if (error) throw error
+      return data.map(toAppointment)
+    },
+  })
+}
+
+// Bookings whose time has passed with no attendance recorded (dashboard alert)
+export function useAwaitingConfirmation() {
+  return useQuery({
+    queryKey: ["appointments", "awaiting"],
+    refetchInterval: 5 * 60_000, // new items appear as appointment times pass
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("v_appointments")
+        .select("*")
+        .eq("status", "booked")
+        .lt("scheduled_at", new Date().toISOString())
+        .order("scheduled_at")
+      if (error) throw error
+      return data.map(toAppointment)
+    },
+  })
+}
+
+// An appointment change can move a patient's progress, reminders and reports
+function refreshAfterAppointmentChange(queryClient: QueryClient) {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: ["appointments"] }),
+    queryClient.invalidateQueries({ queryKey: ["progress"] }),
+  ])
+}
+
 export type NewAppointment = Pick<
   TablesInsert<"appointments">,
   "patient_id" | "service" | "clinician_id" | "scheduled_at" | "is_urgent" | "admin_note"
@@ -137,7 +182,7 @@ export function useBookAppointment() {
       const { error } = await supabase.from("appointments").insert(values)
       if (error) throw error
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["appointments"] }),
+    onSuccess: () => refreshAfterAppointmentChange(queryClient),
   })
 }
 
@@ -150,7 +195,7 @@ export function useSetAppointmentStatus() {
       const { error } = await supabase.from("appointments").update({ status }).eq("id", id)
       if (error) throw error
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["appointments"] }),
+    onSuccess: () => refreshAfterAppointmentChange(queryClient),
   })
 }
 
@@ -183,6 +228,6 @@ export function useRescheduleAppointment() {
         if (cancelError) throw cancelError
       }
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["appointments"] }),
+    onSuccess: () => refreshAfterAppointmentChange(queryClient),
   })
 }

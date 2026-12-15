@@ -20,6 +20,16 @@ export const serviceLabels: Record<Enums<"service_type">, string> = {
   psychiatric_evaluation: "Psychiatric evaluation",
 }
 
+export const followUpOutcomes = Constants.public.Enums.follow_up_outcome
+
+export const followUpOutcomeLabels: Record<Enums<"follow_up_outcome">, string> = {
+  doing_well: "Doing well",
+  needs_clinical_review: "Needs clinical review",
+  booster_requested: "Booster requested",
+  not_reached: "Could not reach",
+  declined: "Declined follow-up",
+}
+
 export const appointmentStatusLabels: Record<Enums<"appointment_status">, string> = {
   booked: "Booked",
   completed: "Completed",

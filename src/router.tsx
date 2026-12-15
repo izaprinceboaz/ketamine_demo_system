@@ -1,10 +1,15 @@
 import { createBrowserRouter } from "react-router"
 import { AppLayout } from "@/components/layout/AppLayout"
 import { managementRoles } from "@/components/layout/nav-items"
-import { ComingSoon, NotFoundPage } from "@/components/placeholder-pages"
+import { NotFoundPage } from "@/components/placeholder-pages"
 import { CalendarPage } from "@/features/appointments/CalendarPage"
+import { AuditLogPage } from "@/features/audit/AuditLogPage"
 import { RequireAuth, RequireRole, SignInRoute } from "@/features/auth/route-guards"
+import { DashboardPage } from "@/features/dashboard/DashboardPage"
+import { FollowUpsPage } from "@/features/pathway/FollowUpsPage"
+import { PatientProfilePage } from "@/features/patients/PatientProfilePage"
 import { PatientsPage } from "@/features/patients/PatientsPage"
+import { ReportsPage } from "@/features/reports/ReportsPage"
 import { TeamPage } from "@/features/team/TeamPage"
 
 // Every address in the app and what it shows.
@@ -19,54 +24,17 @@ export const router = createBrowserRouter([
       {
         element: <AppLayout />,
         children: [
-          {
-            index: true,
-            element: (
-              <ComingSoon
-                title="Dashboard"
-                phase="Phase 4"
-                description="Reminders: visits awaiting confirmation, infusion progress, evaluations to arrange and follow-ups due."
-              />
-            ),
-          },
+          { index: true, element: <DashboardPage /> },
           { path: "calendar", element: <CalendarPage /> },
           { path: "patients", element: <PatientsPage /> },
-          {
-            path: "follow-ups",
-            element: (
-              <ComingSoon
-                title="Follow-ups"
-                phase="Phase 4"
-                description="Patients due for the 3-month follow-up call, and recording the outcome."
-              />
-            ),
-          },
-          {
-            path: "reports",
-            element: (
-              <ComingSoon
-                title="Reports"
-                phase="Phase 5"
-                description="Monthly, yearly or custom-range activity by service and clinician, with boosters counted separately."
-              />
-            ),
-          },
+          { path: "patients/:patientId", element: <PatientProfilePage /> },
+          { path: "follow-ups", element: <FollowUpsPage /> },
+          { path: "reports", element: <ReportsPage /> },
           { path: "team", element: <TeamPage /> },
           {
             // Management only
             element: <RequireRole roles={managementRoles} />,
-            children: [
-              {
-                path: "audit",
-                element: (
-                  <ComingSoon
-                    title="Audit log"
-                    phase="Phase 5"
-                    description="Who changed which record, and when."
-                  />
-                ),
-              },
-            ],
+            children: [{ path: "audit", element: <AuditLogPage /> }],
           },
           { path: "*", element: <NotFoundPage /> },
         ],

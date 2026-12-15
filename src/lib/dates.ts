@@ -80,6 +80,19 @@ export function formatDayHeader(date: string): string {
   return dayHeader.format(new Date(`${date}T00:00:00Z`))
 }
 
+/** Timestamp → "15 Dec 2026" (its Kigali day) */
+export function formatDay(timestamp: string): string {
+  return formatDate(clinicDate(timestamp))
+}
+
+const shortDate = new Intl.DateTimeFormat("en-GB", { timeZone: CLINIC_TIME_ZONE, day: "numeric", month: "short" })
+
+/** Timestamp or date → "15 Dec" (Kigali) */
+export function formatShortDate(value: string): string {
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T12:00:00+02:00`) : new Date(value)
+  return shortDate.format(d)
+}
+
 /** Timestamp → "15 Dec 2026, 09:30" in Kigali time */
 export function formatDateTime(timestamp: string): string {
   return `${formatDate(clinicDate(timestamp))}, ${clinicTime(timestamp)}`

@@ -65,15 +65,15 @@ supabase/
 - **Milestone (first demo to the clinic):** book on Monday → confirm on Wednesday → the calendar updates
 
 ### Phase 4: the pathway (11–15 Jan)
-- [ ] Dashboard reminders: awaiting confirmation, infusion progress, arrange evaluation, follow-up due
-- [ ] Patient profile with the 6 + 3 progress tracker, visit timeline and follow-up history
-- [ ] Follow-ups page and the "record outcome" form
+- [x] Dashboard reminders: awaiting confirmation, infusion progress, arrange evaluation, follow-up due
+- [x] Patient profile with the 6 + 3 progress tracker, visit timeline and follow-up history
+- [x] Follow-ups page and the "record outcome" form
 - **Milestone:** a patient can be taken through the whole pathway in the app
 
 ### Phase 5: management (18–22 Jan)
-- [ ] Reports: month/year/custom range, counts by service and clinician, missed visits, awaiting confirmation, boosters counted separately
-- [ ] Audit log page
-- [ ] Check view-only mode on every screen. Phone layout for the dashboard and reports.
+- [x] Reports: month/year/custom range, counts by service and clinician, missed visits, awaiting confirmation, boosters counted separately (+ CSV export)
+- [x] Audit log page (filter by record type and patient)
+- [ ] Check view-only mode on every screen. Phone layout for the dashboard and reports. *(Built in; needs a hands-on check in the browser.)*
 
 ### Phase 6: test and hand over (25–29 Jan)
 - [ ] Run a full walk-through with the receptionist using made-up data

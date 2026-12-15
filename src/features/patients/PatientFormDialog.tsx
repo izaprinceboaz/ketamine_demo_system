@@ -12,7 +12,7 @@ import { FormField } from "@/components/form-field"
 import type { Enums, Tables } from "@/lib/database.types"
 import { describeError } from "@/lib/errors"
 import { careStatusLabels, careStatuses, genderLabels, genders } from "@/lib/labels"
-import { useSavePatient } from "./api"
+import { findPatientWith, useSavePatient } from "./api"
 
 const today = () => new Date().toLocaleDateString("en-CA") // "YYYY-MM-DD" in local time
 
@@ -57,6 +57,17 @@ export function PatientFormDialog({ patient, onClose }: Props) {
   })
   const { errors, isSubmitting } = form.formState
 
+  // When the user leaves the MRN or ID field, warn straight away if it's taken
+  async function checkDuplicate(field: "mrn" | "national_id", value: string) {
+    const match = await findPatientWith(field, value, patient?.id)
+    if (match) {
+      const what = field === "mrn" ? "MRN" : "ID number"
+      form.setError(field, {
+        message: `This ${what} is already used by patient #${match.clinic_number} (${match.full_name}).`,
+      })
+    }
+  }
+
   async function onSubmit(v: FormValues) {
     try {
       await save.mutateAsync({
@@ -100,12 +111,22 @@ export function PatientFormDialog({ patient, onClose }: Props) {
           </FormField>
 
           <FormField id="mrn" label="Hospital MRN" error={errors.mrn?.message}>
-            <Input id="mrn" {...form.register("mrn")} aria-invalid={!!errors.mrn} />
+            <Input
+              id="mrn"
+              {...form.register("mrn", { onBlur: (e) => void checkDuplicate("mrn", e.target.value) })}
+              aria-invalid={!!errors.mrn}
+            />
           </FormField>
 
           <FormField id="national_id" label="ID number (optional)" error={errors.national_id?.message}
             hint="National ID, passport or refugee ID">
-            <Input id="national_id" {...form.register("national_id")} aria-invalid={!!errors.national_id} />
+            <Input
+              id="national_id"
+              {...form.register("national_id", {
+                onBlur: (e) => void checkDuplicate("national_id", e.target.value),
+              })}
+              aria-invalid={!!errors.national_id}
+            />
           </FormField>
 
           <FormField label="Gender" error={errors.gender?.message}>

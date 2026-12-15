@@ -44,17 +44,17 @@ supabase/
 - [ ] Create the Supabase project. Push the migration and turn off public sign-up.
 
 ### Phase 1: foundation (14–18 Dec)
-- [ ] Scaffold the Vite app. Add Tailwind, shadcn/ui and the Supabase client. Generate the database types.
-- [ ] Sign-in page, session handling and a role context (receptionist vs view-only)
+- [x] Scaffold the Vite app. Add Tailwind, shadcn/ui and the Supabase client. Generate the database types.
+- [x] Sign-in page, session handling and a role context (receptionist vs view-only)
 - [ ] App layout: sidebar, routes and a protected-route guard
 - [ ] `seed.sql` with made-up staff and about 20 patients at different stages
 - [ ] Deploy to Vercel early so every later step goes live
 - **Milestone:** sign in → see the empty app with the right menu for your role
 
 ### Phase 2: people (21–24 Dec)
-- [ ] Team directory: list, add, edit, active toggle
-- [ ] Patient register: search table, new/edit form, duplicate MRN/ID error
-- **Milestone:** reception can register patients and staff
+- [x] Team directory: list, add, edit, active toggle
+- [x] Patient register: search table, new/edit form, duplicate MRN/ID error (warned when leaving the field, enforced on save)
+- **Milestone:** reception can register patients and staff ✅ *(done early, 15 Dec. Pages sit behind temporary tabs in `App.tsx` until the Phase 1 layout task)*
 
 *Holiday break: 25 Dec – 3 Jan*
 

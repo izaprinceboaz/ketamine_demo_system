@@ -38,6 +38,25 @@ export function usePatients(search: string) {
   })
 }
 
+// Early duplicate warning: is this MRN / ID number already used by another patient?
+// Case-insensitive exact match, like the unique index in the database.
+// The database still has the final say when saving.
+export async function findPatientWith(
+  field: "mrn" | "national_id",
+  value: string,
+  excludeId?: string,
+) {
+  const v = value.trim()
+  if (!v) return null
+
+  const exact = v.replace(/[\\%_]/g, (c) => `\\${c}`) // make ilike match literally, no wildcards
+  let query = supabase.from("patients").select("clinic_number, full_name").ilike(field, exact).limit(1)
+  if (excludeId) query = query.neq("id", excludeId)
+
+  const { data } = await query.maybeSingle()
+  return data
+}
+
 // Register (no id) or update (with id) a patient.
 // clinic_number is never sent: the database assigns 1, 2, 3… itself.
 export function useSavePatient() {
